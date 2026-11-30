@@ -15,10 +15,15 @@ function Navbar() {
 
   return (
     <nav className="navbar">
-      <span className="navbar-brand">📚 Biblioteca</span>
+      <span className="navbar-brand">📚 Biblioteca Digital</span>
       <div className="navbar-user">
         {displayName ? <span className="navbar-name">Hola, {displayName}</span> : null}
-        <button type="button" className="btn-logout" onClick={handleLogout}>
+        <button
+          type="button"
+          id="btn-logout"
+          className="btn-logout"
+          onClick={handleLogout}
+        >
           Cerrar sesión
         </button>
       </div>
