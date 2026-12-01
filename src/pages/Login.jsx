@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import axiosClient from '../api/axiosClient'
 import useAuth from '../store/useAuth'
+import { BookIcon } from '../components/icons'
 
 function Login() {
   const [email, setEmail] = useState('')
@@ -20,13 +21,15 @@ function Login() {
     try {
       const { data } = await axiosClient.post('/auth/login', { email, password })
 
-      const token = data?.token || data?.accessToken || data?.access_token
+      // El backend responde { success, message, data: { token, user } }.
+      const payload = data?.data ?? data
+      const token = payload?.token || data?.token || data?.accessToken || data?.access_token
       if (!token) {
         setError('Respuesta inesperada del servidor: no se recibió un token.')
         return
       }
 
-      let user = data?.user || data?.usuario || null
+      let user = payload?.user || data?.user || data?.usuario || null
 
       // Si el backend solo devuelve el token, obtenemos el usuario con GET /auth/me.
       if (!user) {
@@ -45,6 +48,7 @@ function Login() {
     } catch (err) {
       const message =
         err?.response?.data?.message ||
+        err?.response?.data?.error?.message ||
         err?.response?.data?.error ||
         'Credenciales inválidas. Inténtalo de nuevo.'
       setError(message)
@@ -55,9 +59,18 @@ function Login() {
 
   return (
     <div className="login-container">
-      <form className="login-form" onSubmit={handleSubmit} noValidate>
-        <h1 className="login-title">Iniciar sesión</h1>
-        <p className="login-subtitle">Bienvenido a la Biblioteca</p>
+      <form className="login-card" onSubmit={handleSubmit} noValidate>
+        <div className="login-brand">
+          <span className="login-logo">
+            <BookIcon />
+          </span>
+          <span className="login-brand-name">Biblioteca Digital</span>
+        </div>
+
+        <h1 className="login-heading">Iniciar sesión</h1>
+        <p className="login-subtitle">
+          Accede a tu catálogo y gestiona tus préstamos en un solo lugar.
+        </p>
 
         <div className="form-group">
           <label htmlFor="input-email">Correo electrónico</label>
@@ -92,7 +105,14 @@ function Login() {
         ) : null}
 
         <button id="btn-login" type="submit" disabled={loading}>
-          {loading ? 'Ingresando…' : 'Ingresar'}
+          {loading ? (
+            <>
+              <span className="spinner" />
+              Ingresando…
+            </>
+          ) : (
+            'Ingresar'
+          )}
         </button>
       </form>
     </div>
