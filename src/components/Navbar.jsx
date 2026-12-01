@@ -25,17 +25,33 @@ function Navbar() {
 
   return (
     <nav className="navbar">
-      <span className="navbar-brand">📚 Biblioteca Digital</span>
-      <div className="navbar-user">
-        {displayName ? <span className="navbar-name">Hola, {displayName}</span> : null}
-        <button
-          type="button"
-          id="btn-logout"
-          className="btn-logout"
-          onClick={handleLogout}
-        >
-          Cerrar sesión
-        </button>
+      <div className="navbar-inner">
+        <span className="navbar-brand">
+          <span className="navbar-logo">
+            <BookIcon />
+          </span>
+          <span className="navbar-title">Biblioteca Digital</span>
+        </span>
+
+        <div className="navbar-user">
+          {displayName ? (
+            <>
+              <span className="navbar-avatar" aria-hidden="true">
+                {fallback}
+              </span>
+              <span className="navbar-name">{displayName}</span>
+            </>
+          ) : null}
+          <button
+            id="btn-logout"
+            type="button"
+            className="btn-logout"
+            onClick={handleLogout}
+          >
+            <LogoutIcon className="btn-icon" />
+            Cerrar sesión
+          </button>
+        </div>
       </div>
     </nav>
   )
