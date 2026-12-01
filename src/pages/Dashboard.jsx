@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import axiosClient from '../api/axiosClient'
 import Navbar from '../components/Navbar'
-import BookFormModal from '../components/BookFormModal'
-import { BookshelfIcon, CalendarIcon, PlusIcon, SearchIcon } from '../components/icons'
+import useAuth from '../store/useAuth'
+import { BookshelfIcon, CalendarIcon, LogoutIcon, SearchIcon } from '../components/icons'
 
 function toList(data, key) {
   if (Array.isArray(data)) return data
@@ -26,6 +27,10 @@ function formatDate(value) {
 }
 
 function Dashboard() {
+  const user = useAuth((state) => state.user)
+  const logout = useAuth((state) => state.logout)
+  const navigate = useNavigate()
+
   const [books, setBooks] = useState([])
   const [loans, setLoans] = useState([])
   const [status, setStatus] = useState('')
@@ -35,7 +40,7 @@ function Dashboard() {
 
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
-  const [showModal, setShowModal] = useState(false)
+  const [availability, setAvailability] = useState('')
   const [borrowingId, setBorrowingId] = useState(null)
   const [returningId, setReturningId] = useState(null)
 
@@ -108,10 +113,9 @@ function Dashboard() {
     }
   }
 
-  function handleBookCreated() {
-    loadBooks()
-    setStatus('Libro registrado correctamente.')
-    setStatusType('success')
+  function handleLogout() {
+    logout()
+    navigate('/login')
   }
 
   function loanBook(tx) {
@@ -135,12 +139,14 @@ function Dashboard() {
     return tx?.status === 'overdue' ? 'Vencido' : 'Préstamo activo'
   }
 
-  // Préstamos vigentes (excluye los ya devueltos).
+  // Préstamos vigentes (excluye los ya devueltos) y devueltos.
   const activeLoans = loans.filter((tx) => tx.status !== 'returned')
+  const returnedLoans = loans.filter((tx) => tx.status === 'returned')
 
-  // Filtros de búsqueda y categoría sobre el catálogo real cargado.
+  // Filtros de búsqueda, categoría y disponibilidad sobre el catálogo real.
   const normalizedSearch = search.trim().toLowerCase()
   const filteredBooks = books.filter((book) => {
+    const stock = Number(book.stock)
     const matchesCategory = !category || book.category === category
     const matchesSearch =
       !normalizedSearch ||
@@ -149,7 +155,12 @@ function Dashboard() {
           .toLowerCase()
           .includes(normalizedSearch),
       )
-    return matchesCategory && matchesSearch
+    const matchesAvailability =
+      !availability ||
+      (availability === 'disponible' && stock > 3) ||
+      (availability === 'pocas' && stock >= 1 && stock <= 3) ||
+      (availability === 'agotado' && stock <= 0)
+    return matchesCategory && matchesSearch && matchesAvailability
   })
 
   const categories = Array.from(
@@ -207,12 +218,17 @@ function Dashboard() {
             ))}
           </select>
 
-          <span className="toolbar-spacer" />
-
-          <button type="button" className="btn btn-primary" onClick={() => setShowModal(true)}>
-            <PlusIcon className="btn-icon" />
-            Añadir nuevo libro
-          </button>
+          <select
+            className="filter-select"
+            value={availability}
+            onChange={(event) => setAvailability(event.target.value)}
+            aria-label="Filtrar por disponibilidad"
+          >
+            <option value="">Toda la disponibilidad</option>
+            <option value="disponible">Disponible</option>
+            <option value="pocas">Pocas unidades</option>
+            <option value="agotado">Agotado</option>
+          </select>
         </div>
 
         <section className="catalog-card" aria-label="Catálogo">
@@ -362,11 +378,68 @@ function Dashboard() {
             </div>
           )}
         </section>
-      </main>
 
-      {showModal ? (
-        <BookFormModal onClose={() => setShowModal(false)} onCreated={handleBookCreated} />
-      ) : null}
+        <section className="loans-section" aria-label="Historial de préstamos">
+          <h2 className="section-heading">Historial de Préstamos</h2>
+          <p className="section-hint">
+            Los libros que ya devolviste a la biblioteca.
+          </p>
+
+          {returnedLoans.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-state-icon">
+                <BookshelfIcon />
+              </div>
+              <p className="empty-state-title">Aún no hay devoluciones</p>
+              <p className="empty-state-text">
+                Tus préstamos devueltos aparecerán en este historial.
+              </p>
+            </div>
+          ) : (
+            <ul className="history-list">
+              {returnedLoans.map((tx) => (
+                <li className="history-item" key={tx._id}>
+                  <div className="book-cell">
+                    <span className="book-title">{loanTitle(tx)}</span>
+                    <span className="book-author">{loanAuthor(tx)}</span>
+                  </div>
+                  <div className="history-dates">
+                    <span className="loan-meta-item">
+                      <CalendarIcon />
+                      Préstamo: {formatDate(tx.borrowDate) || '—'}
+                    </span>
+                    <span className="loan-meta-item">
+                      <CalendarIcon />
+                      Devolución: {formatDate(tx.returnDate) || '—'}
+                    </span>
+                  </div>
+                  <span className="badge badge-available">
+                    <span className="badge-dot" />
+                    Devuelto
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="account-section" aria-label="Mi cuenta">
+          <h2 className="section-heading">Mi Cuenta</h2>
+          <div className="account-card">
+            <div className="navbar-avatar" aria-hidden="true">
+              {(user?.name || user?.email || '·').slice(0, 2).toUpperCase()}
+            </div>
+            <div className="account-info">
+              <p className="book-title">{user?.name || 'Usuario'}</p>
+              <p className="book-author">{user?.email || '—'}</p>
+            </div>
+            <button type="button" className="btn-logout" onClick={handleLogout}>
+              <LogoutIcon className="btn-icon" />
+              Cerrar sesión
+            </button>
+          </div>
+        </section>
+      </main>
     </>
   )
 }

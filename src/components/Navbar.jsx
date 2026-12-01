@@ -1,6 +1,6 @@
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import useAuth from '../store/useAuth'
-import { BookIcon, LogoutIcon } from './icons'
+import { BookIcon, GridIcon, LogoutIcon } from './icons'
 
 function initials(name = '') {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -17,6 +17,7 @@ function Navbar() {
 
   const displayName = user?.name || user?.email || ''
   const fallback = displayName ? initials(displayName) : '·'
+  const isAdmin = user?.role === 'admin' || user?.rol === 'admin'
 
   function handleLogout() {
     logout()
@@ -34,6 +35,12 @@ function Navbar() {
         </span>
 
         <div className="navbar-user">
+          {isAdmin ? (
+            <Link to="/admin" className="nav-admin-link">
+              <GridIcon className="btn-icon" />
+              Panel de Administración
+            </Link>
+          ) : null}
           {displayName ? (
             <>
               <span className="navbar-avatar" aria-hidden="true">
@@ -42,6 +49,7 @@ function Navbar() {
               <span className="navbar-name">{displayName}</span>
             </>
           ) : null}
+          {isAdmin ? <span className="admin-badge">Admin</span> : null}
           <button
             id="btn-logout"
             type="button"
