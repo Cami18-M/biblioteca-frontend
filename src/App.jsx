@@ -6,7 +6,8 @@ import useAuth from './store/useAuth'
 
 function PrivateRoute({ children }) {
   const isAuthenticated = useAuth((state) => state.isAuthenticated)
-  return isAuthenticated ? children : <Navigate to="/login" replace />
+  const token = useAuth((state) => state.token)
+  return isAuthenticated && token ? children : <Navigate to="/login" replace />
 }
 
 function App() {
