@@ -139,11 +139,9 @@ function Dashboard() {
     return tx?.status === 'overdue' ? 'Vencido' : 'Préstamo activo'
   }
 
-  // Préstamos vigentes (excluye los ya devueltos) y devueltos.
   const activeLoans = loans.filter((tx) => tx.status !== 'returned')
   const returnedLoans = loans.filter((tx) => tx.status === 'returned')
 
-  // Filtros de búsqueda, categoría y disponibilidad sobre el catálogo real.
   const normalizedSearch = search.trim().toLowerCase()
   const filteredBooks = books.filter((book) => {
     const stock = Number(book.stock)

@@ -4,8 +4,6 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import axiosClient from '../api/axiosClient'
 import Login from '../pages/Login'
 
-// Mock de axiosClient: se reemplaza por completo para no ejecutar la instancia
-// real (que depende de import.meta.env.VITE_API_URL, resuelto por Vite).
 jest.mock('../api/axiosClient', () => ({
   __esModule: true,
   default: {
@@ -15,8 +13,6 @@ jest.mock('../api/axiosClient', () => ({
   },
 }))
 
-// Harness que monta <Login/> dentro de un MemoryRouter con una ruta de destino
-// para poder validar la navegación tras un login exitoso.
 function renderLogin() {
   return render(
     <MemoryRouter initialEntries={['/login']}>
@@ -42,7 +38,6 @@ describe('Login', () => {
     expect(screen.getByLabelText(/contraseña/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /ingresar/i })).toBeInTheDocument()
 
-    // Los inputs deben iniciar vacíos y ser de los tipos esperados.
     expect(screen.getByLabelText(/correo electrónico/i)).toHaveAttribute('type', 'email')
     expect(screen.getByLabelText(/contraseña/i)).toHaveAttribute('type', 'password')
   })
@@ -62,7 +57,6 @@ describe('Login', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: /ingresar/i }))
 
-    // Se espera el role="alert" con el mensaje devuelto por el backend.
     const error = await screen.findByRole('alert')
     expect(error).toHaveTextContent('Credenciales inválidas')
   })
@@ -85,14 +79,12 @@ describe('Login', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: /ingresar/i }))
 
-    // Valida que se llamó a POST /auth/login con las credenciales.
     expect(await screen.findByText('Dashboard de prueba')).toBeInTheDocument()
     expect(axiosClient.post).toHaveBeenCalledWith('/auth/login', {
       email: 'correo@valido.com',
       password: 'secreto123',
     })
 
-    // El store (useAuth) persiste el token en localStorage.
     expect(localStorage.getItem('token')).toBe('token-de-prueba')
   })
 

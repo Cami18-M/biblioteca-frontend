@@ -1,8 +1,5 @@
 import { CloseIcon } from './icons'
 
-/**
- * Modal de confirmación reutilizable (sin window.confirm/alert nativos).
- */
 function ConfirmDialog({
   open,
   title,

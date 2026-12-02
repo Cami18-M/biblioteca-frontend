@@ -4,7 +4,6 @@ import { MemoryRouter } from 'react-router-dom'
 import axiosClient from '../api/axiosClient'
 import Dashboard from '../pages/Dashboard'
 
-// Mock de axiosClient (mismo criterio que en Login.test.jsx).
 jest.mock('../api/axiosClient', () => ({
   __esModule: true,
   default: {
@@ -60,7 +59,6 @@ describe('Dashboard', () => {
       screen.getByRole('heading', { name: /catálogo de libros/i }),
     ).toBeInTheDocument()
 
-    // El catálogo se carga de forma asíncrona (GET /books).
     expect(await screen.findByText('Cien años de soledad')).toBeInTheDocument()
     expect(screen.getByText('1984')).toBeInTheDocument()
     expect(axiosClient.get).toHaveBeenCalledWith('/books')
@@ -96,7 +94,6 @@ describe('Dashboard', () => {
       expect(axiosClient.post).toHaveBeenCalledWith('/transactions', { book: 'b1' }),
     )
 
-    // Mensaje de éxito mostrado al usuario.
     expect(await screen.findByText(/préstamo registrado/i)).toBeInTheDocument()
   })
 
@@ -115,7 +112,6 @@ describe('Dashboard', () => {
 
     renderDashboard()
 
-    // La lista de préstamos activos muestra el libro prestado.
     expect(await screen.findByText(/mis préstamos activos/i)).toBeInTheDocument()
 
     const returnButton = await screen.findByRole('button', { name: /devolver/i })

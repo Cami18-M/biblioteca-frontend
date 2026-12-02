@@ -1,4 +1,3 @@
-// Iconos SVG reutilizables (stroke = currentColor, decorativos).
 
 function BookIcon(props) {
   return (

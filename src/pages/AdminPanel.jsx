@@ -75,30 +75,23 @@ function AdminPanel() {
 
   const [tab, setTab] = useState('libros')
 
-  // Búsqueda/filtro de libros
   const [bookSearch, setBookSearch] = useState('')
 
-  // Formulario crear libro
   const [bookForm, setBookForm] = useState(EMPTY_BOOK)
   const [submittingBook, setSubmittingBook] = useState(false)
 
-  // Edición de libro
   const [editBook, setEditBook] = useState(null)
   const [savingBook, setSavingBook] = useState(false)
 
-  // Formulario crear usuario
   const [userForm, setUserForm] = useState(EMPTY_USER)
   const [submittingUser, setSubmittingUser] = useState(false)
 
-  // Edición de usuario
   const [editUser, setEditUser] = useState(null)
   const [savingUser, setSavingUser] = useState(false)
 
-  // Formulario registrar préstamo
   const [loanForm, setLoanForm] = useState({ user: '', book: '' })
   const [submittingLoan, setSubmittingLoan] = useState(false)
 
-  // Diálogo de confirmación
   const [confirm, setConfirm] = useState({
     open: false,
     title: '',
@@ -138,7 +131,6 @@ function AdminPanel() {
     setStatusType(type)
   }, [])
 
-  // ---------- Métricas ----------
   const metrics = useMemo(() => {
     const availableCopies = books.reduce((sum, b) => sum + (Number(b.stock) || 0), 0)
     const activeLoans = transactions.filter((t) => t.status !== 'returned').length
@@ -150,7 +142,6 @@ function AdminPanel() {
     ]
   }, [books, users, transactions])
 
-  // ---------- Libros ----------
   const filteredBooks = useMemo(() => {
     const term = bookSearch.trim().toLowerCase()
     if (!term) return books
@@ -241,7 +232,6 @@ function AdminPanel() {
     }
   }
 
-  // ---------- Usuarios ----------
   async function handleCreateUser(event) {
     event.preventDefault()
     setSubmittingUser(true)
@@ -312,7 +302,6 @@ function AdminPanel() {
     }
   }
 
-  // ---------- Préstamos ----------
   const availableBooks = books.filter((b) => Number(b.stock) > 0)
 
   async function handleCreateLoan(event) {
@@ -371,7 +360,6 @@ function AdminPanel() {
           {status}
         </p>
 
-        {/* Métricas */}
         <section className="metrics-grid" aria-label="Resumen general">
           {metrics.map((m) => (
             <article className="metric-card" key={m.label}>
@@ -386,7 +374,6 @@ function AdminPanel() {
           ))}
         </section>
 
-        {/* Tabs */}
         <div className="tabs" role="tablist">
           {TABS.map((t) => (
             <button
@@ -402,7 +389,6 @@ function AdminPanel() {
           ))}
         </div>
 
-        {/* ---- Libros ---- */}
         {tab === 'libros' ? (
           <section className="admin-section" aria-label="Gestión de libros">
             <div className="admin-section-head">
@@ -523,7 +509,6 @@ function AdminPanel() {
           </section>
         ) : null}
 
-        {/* ---- Usuarios ---- */}
         {tab === 'usuarios' ? (
           <section className="admin-section" aria-label="Gestión de usuarios">
             <div className="admin-section-head">
@@ -627,7 +612,6 @@ function AdminPanel() {
           </section>
         ) : null}
 
-        {/* ---- Préstamos ---- */}
         {tab === 'prestamos' ? (
           <section className="admin-section" aria-label="Gestión de préstamos">
             <div className="admin-section-head">
@@ -722,7 +706,6 @@ function AdminPanel() {
         ) : null}
       </main>
 
-      {/* Modal editar libro */}
       {editBook ? (
         <div className="modal-overlay" role="dialog" aria-modal="true" aria-label="Editar libro">
           <div className="modal">
@@ -776,7 +759,6 @@ function AdminPanel() {
         </div>
       ) : null}
 
-      {/* Modal editar usuario */}
       {editUser ? (
         <div className="modal-overlay" role="dialog" aria-modal="true" aria-label="Editar usuario">
           <div className="modal">

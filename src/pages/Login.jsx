@@ -21,7 +21,6 @@ function Login() {
     try {
       const { data } = await axiosClient.post('/auth/login', { email, password })
 
-      // El backend responde { success, message, data: { token, user } }.
       const payload = data?.data ?? data
       const token = payload?.token || data?.token || data?.accessToken || data?.access_token
       if (!token) {
@@ -31,7 +30,6 @@ function Login() {
 
       let user = payload?.user || data?.user || data?.usuario || null
 
-      // Si el backend solo devuelve el token, obtenemos el usuario con GET /auth/me.
       if (!user) {
         try {
           const { data: meData } = await axiosClient.get('/auth/me', {

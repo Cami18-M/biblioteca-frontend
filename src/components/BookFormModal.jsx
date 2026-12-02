@@ -13,11 +13,6 @@ const EMPTY_FORM = {
   stock: '1',
 }
 
-/**
- * Modal reutilizable para registrar un nuevo libro en el catálogo.
- * Envía los datos al endpoint real POST /books mediante Axios.
- * El componente se monta/desmonta desde el padre para reiniciar su estado.
- */
 function BookFormModal({ onClose, onCreated }) {
   const [form, setForm] = useState(EMPTY_FORM)
   const [error, setError] = useState('')
