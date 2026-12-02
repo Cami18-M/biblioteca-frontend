@@ -50,6 +50,27 @@
   }
 }
 
+@media (max-width: 375px) {
+  :root {
+    font-size: 14px;
+  }
+  .books-table th,
+  .books-table td,
+  .loans-table th,
+  .loans-table td {
+    padding: 8px 10px;
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: normal;
+    word-break: break-word;
+  }
+  .books-table th,
+  .loans-table th {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+}
+
 body {
   margin: 0;
 }
